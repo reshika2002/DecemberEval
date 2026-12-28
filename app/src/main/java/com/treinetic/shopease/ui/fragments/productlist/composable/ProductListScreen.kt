@@ -13,6 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +36,8 @@ import com.treinetic.shopease.ui.fragments.productlist.model.ProductListUiState
 @Composable
 fun ProductListScreen(
     viewModel: ProductListViewModel,
-    onProductClick: (Int) -> Unit
+    onProductClick: (Int) -> Unit,
+    onProfileClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
@@ -46,7 +50,14 @@ fun ProductListScreen(
             .background(MaterialTheme.colorScheme.background)
             .imePadding()
     ) {
-        TopHeader(title = "ShopEase")
+        TopHeader(
+            title = "ShopEase",
+            actions = {
+                IconButton(onClick = onProfileClick) {
+                    Icon(imageVector = Icons.Outlined.Person, contentDescription = "Profile")
+                }
+            }
+        )
 
         SearchBar(
             query = searchQuery,

@@ -17,6 +17,14 @@
             app:exitAnim="@android:anim/fade_out"
             app:popEnterAnim="@android:anim/fade_in"
             app:popExitAnim="@android:anim/slide_out_right" />
+
+        <action
+            android:id="@+id/action_productListFragment_to_profileFragment"
+            app:destination="@id/profileFragment"
+            app:enterAnim="@android:anim/slide_in_left"
+            app:exitAnim="@android:anim/fade_out"
+            app:popEnterAnim="@android:anim/fade_in"
+            app:popExitAnim="@android:anim/slide_out_right" />
     </fragment>
 
     <fragment
@@ -28,5 +36,10 @@
             android:name="productId"
             app:argType="integer" />
     </fragment>
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.treinetic.shopease.ui.fragments.profile.ProfileFragment"
+        android:label="profile" />
 
 </navigation>
