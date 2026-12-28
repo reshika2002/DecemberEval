@@ -1,0 +1,104 @@
+package com.treinetic.shopease.ui.fragments.productlist.composable
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.treinetic.shopease.ui.components.CategoryChip
+import com.treinetic.shopease.ui.components.EmptyStateView
+import com.treinetic.shopease.ui.components.ProductCard
+import com.treinetic.shopease.ui.components.SearchBar
+import com.treinetic.shopease.ui.components.TopHeader
+import com.treinetic.shopease.ui.fragments.productlist.ProductListViewModel
+
+@Composable
+fun ProductListScreen(
+    viewModel: ProductListViewModel,
+    onProductClick: (Int) -> Unit
+) {
+    val products by viewModel.products.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val selectedCategory by viewModel.selectedCategory.collectAsStateWithLifecycle()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .imePadding()
+    ) {
+        TopHeader(title = "ShopEase")
+
+        SearchBar(
+            query = searchQuery,
+            onQueryChange = { viewModel.onSearchQueryChange(it) },
+            onClear = { viewModel.clearSearch() },
+            placeholder = "Search products",
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(viewModel.categories) { category ->
+                CategoryChip(
+                    text = category,
+                    selected = category == selectedCategory,
+                    onClick = { viewModel.onCategorySelected(category) }
+                )
+            }
+        }
+
+        if (products.isEmpty()) {
+            EmptyStateView(
+                title = "No products found",
+                message = getEmptyMessage(searchQuery, selectedCategory),
+                buttonText = "Clear filters",
+                onButtonClick = { viewModel.clearFilters() }
+            )
+        } else {
+            Text(
+                text = "${products.size} products",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(products, key = { it.id }) { product ->
+                    ProductCard(
+                        name = product.name,
+                        price = product.price,
+                        icon = product.icon,
+                        onClick = { onProductClick(product.id) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun getEmptyMessage(searchQuery: String, category: String): String {
+    val query = searchQuery.trim()
+    return if (category == ProductListViewModel.ALL) {
+        "We couldn't find anything for \"$query\". Try a different word."
+    } else if (query.isEmpty()) {
+        "There are no products in $category right now."
+    } else {
+        "We couldn't find \"$query\" in $category. Try a different word or category."
+    }
+}
