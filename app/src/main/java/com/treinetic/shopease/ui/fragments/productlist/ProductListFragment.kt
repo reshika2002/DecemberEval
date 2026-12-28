@@ -37,6 +37,9 @@ class ProductListFragment : Fragment() {
                                 R.id.action_productListFragment_to_productDetailFragment,
                                 bundleOf(NavigationStrings.PRODUCT_ID to productId)
                             )
+                        },
+                        onProfileClick = {
+                            findNavController().navigate(R.id.action_productListFragment_to_profileFragment)
                         }
                     )
                 }

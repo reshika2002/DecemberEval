@@ -8,11 +8,15 @@ import androidx.compose.ui.graphics.Color
 private val LightColors = lightColorScheme(
     primary = ShopPrimary,
     onPrimary = Color.White,
+    primaryContainer = ShopPrimaryLight,
+    onPrimaryContainer = ShopPrimary,
     background = ShopBackground,
     onBackground = TextDark,
     surface = Color.White,
     onSurface = TextDark,
-    onSurfaceVariant = TextGray
+    onSurfaceVariant = TextGray,
+    outlineVariant = DividerGray,
+    error = ShopRed
 )
 
 @Composable
