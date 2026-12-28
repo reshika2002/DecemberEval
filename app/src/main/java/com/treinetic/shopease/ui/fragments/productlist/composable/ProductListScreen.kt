@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,19 +20,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.treinetic.shopease.model.Product
 import com.treinetic.shopease.ui.components.CategoryChip
 import com.treinetic.shopease.ui.components.EmptyStateView
+import com.treinetic.shopease.ui.components.LoadingView
 import com.treinetic.shopease.ui.components.ProductCard
 import com.treinetic.shopease.ui.components.SearchBar
 import com.treinetic.shopease.ui.components.TopHeader
 import com.treinetic.shopease.ui.fragments.productlist.ProductListViewModel
+import com.treinetic.shopease.ui.fragments.productlist.model.ProductListUiState
 
 @Composable
 fun ProductListScreen(
     viewModel: ProductListViewModel,
     onProductClick: (Int) -> Unit
 ) {
-    val products by viewModel.products.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedCategory by viewModel.selectedCategory.collectAsStateWithLifecycle()
 
@@ -53,7 +60,7 @@ fun ProductListScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(viewModel.categories) { category ->
+            items(categories) { category ->
                 CategoryChip(
                     text = category,
                     selected = category == selectedCategory,
@@ -62,32 +69,68 @@ fun ProductListScreen(
             }
         }
 
-        if (products.isEmpty()) {
-            EmptyStateView(
-                title = "No products found",
-                message = getEmptyMessage(searchQuery, selectedCategory),
-                buttonText = "Clear filters",
-                onButtonClick = { viewModel.clearFilters() }
-            )
-        } else {
-            Text(
-                text = "${products.size} products",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(products, key = { it.id }) { product ->
-                    ProductCard(
-                        name = product.name,
-                        price = product.price,
-                        icon = product.icon,
-                        onClick = { onProductClick(product.id) }
+        when (val state = uiState) {
+            is ProductListUiState.Loading -> {
+                LoadingView(message = "Loading products...")
+            }
+
+            is ProductListUiState.Error -> {
+                EmptyStateView(
+                    title = "Couldn't load products",
+                    message = state.message,
+                    icon = Icons.Filled.CloudOff,
+                    buttonText = "Retry",
+                    onButtonClick = { viewModel.loadProducts() }
+                )
+            }
+
+            is ProductListUiState.Success -> {
+                val hasFilters = searchQuery.isNotBlank() || selectedCategory != ProductListViewModel.ALL
+
+                if (state.products.isEmpty() && hasFilters) {
+                    EmptyStateView(
+                        title = "No products found",
+                        message = getEmptyMessage(searchQuery, selectedCategory),
+                        buttonText = "Clear filters",
+                        onButtonClick = { viewModel.clearFilters() }
                     )
+                } else if (state.products.isEmpty()) {
+                    EmptyStateView(
+                        title = "No products yet",
+                        message = "There are no products available right now.",
+                        icon = Icons.Filled.Inventory2,
+                        buttonText = "Refresh",
+                        onButtonClick = { viewModel.loadProducts() }
+                    )
+                } else {
+                    ProductList(products = state.products, onProductClick = onProductClick)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ProductList(
+    products: List<Product>,
+    onProductClick: (Int) -> Unit
+) {
+    Text(
+        text = "${products.size} products",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp)
+    )
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        items(products, key = { it.id }) { product ->
+            ProductCard(
+                name = product.name,
+                price = product.price,
+                imageUrl = product.imageUrl,
+                onClick = { onProductClick(product.id) }
+            )
         }
     }
 }
