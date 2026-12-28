@@ -1,12 +1,15 @@
 package com.treinetic.shopease.ui.components
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -15,20 +18,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.treinetic.shopease.core.theme.Dimens
 import com.treinetic.shopease.core.theme.ShopEaseTheme
 
 @Composable
 fun TopHeader(
     title: String,
-    onBackClick: (() -> Unit)? = null
+    onBackClick: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .height(56.dp)
-            .padding(horizontal = 8.dp),
+            .height(Dimens.HeaderHeight)
+            .padding(horizontal = Dimens.SpaceSmall),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBackClick != null) {
@@ -42,8 +46,10 @@ fun TopHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(start = 8.dp)
+            modifier = Modifier.padding(start = Dimens.SpaceSmall)
         )
+        Spacer(modifier = Modifier.weight(1f))
+        actions()
     }
 }
 
@@ -51,6 +57,13 @@ fun TopHeader(
 @Composable
 private fun TopHeaderPreview() {
     ShopEaseTheme {
-        TopHeader(title = "Product Details", onBackClick = {})
+        TopHeader(
+            title = "ShopEase",
+            actions = {
+                IconButton(onClick = {}) {
+                    Icon(imageVector = Icons.Outlined.Person, contentDescription = "Profile")
+                }
+            }
+        )
     }
 }
