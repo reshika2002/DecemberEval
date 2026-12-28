@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import com.treinetic.shopease.core.constants.NavigationStrings
 import com.treinetic.shopease.core.theme.ShopEaseTheme
 import com.treinetic.shopease.ui.fragments.productdetail.composable.ProductDetailScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,9 +23,6 @@ class ProductDetailFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val productId = arguments?.getInt(NavigationStrings.PRODUCT_ID) ?: 0
-        viewModel.loadProduct(productId)
-
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
