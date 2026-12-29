@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ShopEase"
+rootProject.name = "DealZone"
 include(":app")
