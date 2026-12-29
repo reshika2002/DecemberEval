@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.treinetic.shopease"
+    namespace = "com.treinetic.dealzone"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.treinetic.shopease"
+        applicationId = "com.treinetic.dealzone"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

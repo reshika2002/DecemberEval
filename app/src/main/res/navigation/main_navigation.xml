@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/productListFragment"
-        android:name="com.treinetic.shopease.ui.fragments.productlist.ProductListFragment"
+        android:name="com.treinetic.dealzone.ui.fragments.productlist.ProductListFragment"
         android:label="product_list">
 
         <action
@@ -29,7 +29,7 @@
 
     <fragment
         android:id="@+id/productDetailFragment"
-        android:name="com.treinetic.shopease.ui.fragments.productdetail.ProductDetailFragment"
+        android:name="com.treinetic.dealzone.ui.fragments.productdetail.ProductDetailFragment"
         android:label="product_detail">
 
         <argument
@@ -39,7 +39,7 @@
 
     <fragment
         android:id="@+id/profileFragment"
-        android:name="com.treinetic.shopease.ui.fragments.profile.ProfileFragment"
+        android:name="com.treinetic.dealzone.ui.fragments.profile.ProfileFragment"
         android:label="profile" />
 
 </navigation>
