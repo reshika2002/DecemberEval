@@ -12,10 +12,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -34,6 +39,7 @@ fun ProductDetailScreen(
     onBackClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val submittedReview by viewModel.submittedReview.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -58,14 +64,22 @@ fun ProductDetailScreen(
             }
 
             is ProductDetailUiState.Success -> {
-                ProductDetailContent(product = state.product)
+                ProductDetailContent(
+                    product = state.product,
+                    submittedReview = submittedReview,
+                    onSubmitReview = { viewModel.submitReview(it) }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ProductDetailContent(product: Product) {
+private fun ProductDetailContent(
+    product: Product,
+    submittedReview: String,
+    onSubmitReview: (String) -> Unit
+) {
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
@@ -91,5 +105,39 @@ private fun ProductDetailContent(product: Product) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(text = product.description, style = MaterialTheme.typography.bodyMedium)
+        Spacer(modifier = Modifier.height(16.dp))
+        ReviewForm(submittedReview = submittedReview, onSubmitReview = onSubmitReview)
+    }
+}
+
+@Composable
+private fun ReviewForm(
+    submittedReview: String,
+    onSubmitReview: (String) -> Unit
+) {
+    var review by remember { mutableStateOf("") }
+
+    Text(text = "Write a review", style = MaterialTheme.typography.titleMedium)
+    OutlinedTextField(
+        value = review,
+        onValueChange = { review = it },
+        placeholder = { Text(text = "Your review") },
+        modifier = Modifier.fillMaxWidth()
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    Button(
+        onClick = {
+            onSubmitReview(review)
+            review = ""
+        },
+        enabled = review.isNotEmpty(),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(text = "Submit review")
+    }
+
+    if (submittedReview.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(text = "Your review: $submittedReview")
     }
 }

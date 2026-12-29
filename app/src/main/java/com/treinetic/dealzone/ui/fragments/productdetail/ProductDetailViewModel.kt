@@ -24,8 +24,15 @@ class ProductDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<ProductDetailUiState>(ProductDetailUiState.Loading)
     val uiState: StateFlow<ProductDetailUiState> = _uiState
 
+    private val _submittedReview = MutableStateFlow("")
+    val submittedReview: StateFlow<String> = _submittedReview
+
     init {
         loadProduct()
+    }
+
+    fun submitReview(review: String) {
+        _submittedReview.value = review
     }
 
     fun loadProduct() {
