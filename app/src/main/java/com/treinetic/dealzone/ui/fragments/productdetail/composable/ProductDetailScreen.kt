@@ -127,10 +127,10 @@ private fun ReviewForm(
     Spacer(modifier = Modifier.height(8.dp))
     Button(
         onClick = {
-            onSubmitReview(review)
+            onSubmitReview(review.trim())
             review = ""
         },
-        enabled = review.isNotEmpty(),
+        enabled = review.isNotBlank(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(text = "Submit review")
